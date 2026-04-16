@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ROZKOMUNLOK - Terminal</title>
+    <style>
+        /* Улучшенный анимированный фон */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            /* Более глубокий и "дороже" выглядящий градиент */
+            background: radial-gradient(circle at top right, #1a1a2e, #16213e, #0f3460, #050505);
+            background-size: 200% 200%;
+            animation: moveGradient 10s ease alternate infinite;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+
+        /* Логотип */
+        .header-left {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: #ff4500;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.5);
+            color: black;
+        }
+
+        .site-name {
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: #ff4500;
+            text-transform: uppercase;
+        }
+
+        /* Контентная часть */
+        .content {
+            margin-top: 180px; /* Увеличил отступ сверху, чтобы опустить поиск */
+            text-align: center;
+            width: 100%;
+            max-width: 1200px;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 48px;
+            margin-bottom: 50px; /* Увеличил расстояние до строки поиска */
+            font-weight: 600;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .search-container {
+            margin-bottom: 80px; /* Сделал отступ снизу больше для чистоты */
+        }
+
+        #searchInput {
+            width: 650px;
+            padding: 20px 40px;
+            border-radius: 100px; /* Более круглые края */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 20px;
+            outline: none;
+            backdrop-filter: blur(25px); /* Усилил блюр для "стеклянного" эффекта */
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+
+        #searchInput:focus {
+            border-color: #ff4500;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 50px rgba(255, 69, 0, 0.3);
+            width: 700px;
+        }
+
+        #result-area {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            padding-bottom: 50px;
+        }
+
+        /* Карточки */
+        .app-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 24px;
+            width: 240px;
+            transition: 0.5s;
+        }
+
+        .app-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-10px);
+        }
+
+        .evaporate-forever {
+            opacity: 0 !important;
+            transform: scale(0.5) translateY(-100px) !important;
+            filter: blur(20px);
+            pointer-events: none;
+        }
+
+        .app-card img {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            margin-bottom: 20px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            background: #2ecc71;
+            font-size: 12px;
+        }
+
+        .controls { display: flex; flex-direction: column; gap: 10px; }
+
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .btn-block { background: #e74c3c; }
+        .btn-unblock { background: #2ecc71; }
+        .btn-slow { background: #f1c40f; color: #000; }
+
+        button:hover { filter: brightness(1.2); }
+    </style>
+</head>
+<body>
+
+    <div class="header-left">
+        <div class="logo">R</div>
+        <div class="site-name">ROZKOMUNLOK</div>
+    </div>
+
+    <div class="content">
+        <h2>Что мы сегодня сделаем?</h2>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Найти сервис для управления..." oninput="searchApp()">
+        </div>
+
+        <div id="result-area"></div>
+    </div>
+
+    <script>
+        const apps = {
+            'max': { name: 'Messenger MAX', img: 'https://cdn-icons-png.flaticon.com/512/2584/2584687.png' },
+            'tiktok': { name: 'TikTok', img: 'https://cdn-icons-png.flaticon.com/512/3046/3046121.png' },
+            'youtube': { name: 'YouTube', img: 'https://cdn-icons-png.flaticon.com/512/1384/1384060.png' },
+            'telegram': { name: 'Telegram', img: 'https://cdn-icons-png.flaticon.com/512/2111/2111646.png' },
+            'discord': { name: 'Discord', img: 'https://cdn-icons-png.flaticon.com/512/2111/2111370.png' },
+            'steam': { name: 'Steam', img: 'https://cdn-icons-png.flaticon.com/512/733/733635.png' }
+        };
+
+        const deletedApps = new Set();
+
+        function searchApp() {
+            const input = document.getElementById('searchInput').value.toLowerCase().trim();
+            const container = document.getElementById('result-area');
+            container.innerHTML = "";
+            if (input === "") return;
+
+            for (let key in apps) {
+                if (key.includes(input) && !deletedApps.has(key)) {
+                    const app = apps[key];
+                    container.innerHTML += `
+                        <div class="app-card" id="card-${key}">
+                            <img src="${app.img}">
+                            <h3>${app.name}</h3>
+                            <div id="status-${key}" class="status-badge">ДОСТУПЕН</div>
+                            <div class="controls">
+                                <button class="btn-block" onclick="blockForever('${key}')">Заблокировать</button>
+                                <button class="btn-unblock" onclick="updateStatus('${key}', 'ДОСТУПЕН', '#2ecc71')">Разблокировать</button>
+                                <button class="btn-slow" onclick="updateStatus('${key}', 'ЗАМЕДЛЕН', '#f1c40f')">Замедлить</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function blockForever(id) {
+            const card = document.getElementById('card-' + id);
+            card.classList.add('evaporate-forever');
+            deletedApps.add(id);
+            setTimeout(() => { card.remove(); }, 600);
+        }
+
+        function updateStatus(id, text, color) {
+            const badge = document.getElementById('status-' + id);
+            badge.innerText = text;
+            badge.style.background = color;
+            badge.style.color = (color === '#f1c40f') ? 'black' : 'white';
+        }
+    </script>
+</body>
+</html>
